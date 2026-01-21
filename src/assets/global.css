@@ -1,0 +1,132 @@
+/* 
+  全局样式覆盖 - 对话框组件现代化改造 
+  对应 Arco Design Vue 的 Modal 组件 (.arco-modal)
+*/
+
+/* 1. 视觉设计与容器样式 */
+.arco-modal {
+  border-radius: 12px !important; /* 圆角设计 */
+  box-shadow: 0 8px 24px -2px rgba(0, 0, 0, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.08) !important; /* 更柔和的阴影 */
+  overflow: hidden; /* 确保内容不溢出圆角 */
+  background-color: var(--color-bg-2) !important; /* 适配亮色/暗色模式 */
+  border: 1px solid var(--color-border-1); /* 微妙的边框 */
+  transition: all 0.3s cubic-bezier(0.34, 0.69, 0.1, 1); /* 平滑过渡 */
+}
+
+/* 2. 头部优化 */
+.arco-modal-header {
+  height: auto !important;
+  padding: 24px 24px 0 !important; /* 增加内边距 */
+  border-bottom: none !important; /* 移除分割线 */
+  margin-bottom: 16px;
+}
+
+.arco-modal-title {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: var(--color-text-1) !important;
+  line-height: 1.4 !important;
+  align-items: center; /* 确保标题垂直居中 */
+}
+
+/* 3. 内容区域 */
+.arco-modal-body {
+  padding: 0 24px 24px !important; /* 调整内边距，利用头部的 margin */
+  color: var(--color-text-2) !important;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 4. 底部按钮区域 */
+.arco-modal-footer {
+  padding: 16px 24px 24px !important; /* 底部留白 */
+  border-top: none !important; /* 移除顶部边框 */
+  text-align: right;
+}
+
+/* 按钮间距优化 */
+.arco-modal-footer .arco-btn {
+  margin-left: 12px !important;
+  border-radius: 6px !important; /* 按钮圆角 */
+  height: 36px;
+  padding: 0 20px;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+}
+
+/* 关闭按钮优化 */
+.arco-modal-close-btn {
+  top: 24px !important;
+  right: 24px !important;
+  color: var(--color-text-3) !important;
+  transition: all 0.2s;
+  border-radius: 50%; /* 圆形关闭按钮 */
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arco-modal-close-btn:hover {
+  background-color: var(--color-fill-2) !important;
+  color: var(--color-text-1) !important;
+}
+
+/* 5. 表单控件在 Modal 中的微调 (可选) */
+.arco-modal .arco-form-item-label-col {
+  padding-bottom: 8px; /* 标签和输入框的间距 */
+}
+
+.arco-modal .arco-input-wrapper,
+.arco-modal .arco-select-view,
+.arco-modal .arco-picker {
+  border-radius: 6px !important; /* 输入框圆角 */
+  background-color: var(--color-fill-1);
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+
+.arco-modal .arco-input-wrapper:hover,
+.arco-modal .arco-select-view:hover,
+.arco-modal .arco-picker:hover {
+  background-color: var(--color-fill-2);
+}
+
+.arco-modal .arco-input-wrapper:focus-within,
+.arco-modal .arco-select-view-focus,
+.arco-modal .arco-picker-focused {
+  background-color: var(--color-bg-2);
+  border-color: rgb(var(--primary-6));
+  box-shadow: 0 0 0 2px rgba(var(--primary-6), 0.1);
+}
+
+/* 6. 移动端响应式适配 */
+@media (max-width: 580px) {
+  .arco-modal {
+    width: 90% !important;
+    max-width: 90% !important;
+    margin: 0 auto;
+    border-radius: 16px !important; /* 移动端更大的圆角 */
+  }
+
+  .arco-modal-header {
+    padding: 20px 20px 0 !important;
+  }
+
+  .arco-modal-body {
+    padding: 0 20px 20px !important;
+  }
+
+  .arco-modal-footer {
+    padding: 0 20px 20px !important;
+    display: flex;
+    flex-direction: column-reverse; /* 移动端按钮竖排 */
+    gap: 12px;
+  }
+
+  .arco-modal-footer .arco-btn {
+    margin-left: 0 !important;
+    width: 100%;
+  }
+}
