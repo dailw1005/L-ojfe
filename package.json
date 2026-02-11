@@ -6,11 +6,15 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "openapi:generate": "powershell -Command \"$env:JAVA_HOME='D:\\Java\\jdk-21'; $env:Path = $env:JAVA_HOME + '\\bin;' + $env:Path; npx @openapitools/openapi-generator-cli generate -i http://localhost:8129/dailw/v3/api-docs -o ./generated -g typescript-axios\""
+    "generate:api": "npx openapi-typescript-codegen --input openapi.json --output ./generated --client axios"
   },
   "dependencies": {
+    "@bytemd/plugin-gfm": "^1.22.0",
+    "@bytemd/plugin-highlight": "^1.22.0",
+    "@bytemd/vue-next": "^1.22.0",
     "@iconify/vue": "^5.0.0",
     "axios": "^1.6.0",
+    "bytemd": "^1.22.0",
     "dayjs": "^1.11.10",
     "echarts": "^6.0.0",
     "monaco-editor": "^0.41.0",

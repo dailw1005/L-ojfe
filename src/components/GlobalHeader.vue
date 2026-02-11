@@ -59,6 +59,10 @@
                     <template #icon><Icon icon="mdi:account-cog" /></template>
                     个人中心
                   </a-doption>
+                  <a-doption v-if="userStore.loginUser.role === 'admin'" @click="router.push('/manage/question')">
+                    <template #icon><Icon icon="mdi:file-document-edit-outline" /></template>
+                    题目管理
+                  </a-doption>
                   <a-doption @click="handleLogout">
                     <template #icon><Icon icon="mdi:logout" /></template>
                     退出登录

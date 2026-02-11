@@ -130,3 +130,27 @@
     width: 100%;
   }
 }
+
+/* 7. 全局滚动条美化 (Global Scrollbar Styling) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-text-4);
+  border-radius: 3px;
+  transition: background 0.2s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-3);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}

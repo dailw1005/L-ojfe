@@ -1,13 +1,13 @@
 <template>
   <div id="basicLayout">
     <a-layout style="min-height: 100vh">
-      <a-layout-header v-if="!isAuthPage" class="header">
+      <a-layout-header v-if="!isAuthPage && !$route.meta?.hideGlobalHeader" class="header">
         <GlobalHeader />
       </a-layout-header>
-      <a-layout-content :class="['content', isAuthPage ? 'auth' : '']">
+      <a-layout-content :class="['content', isAuthPage ? 'auth' : '', $route.meta?.noPadding ? 'no-padding' : '']">
         <router-view />
       </a-layout-content>
-      <a-layout-footer v-if="!isAuthPage" class="footer">
+      <a-layout-footer v-if="!isAuthPage && !$route.meta?.hideFooter" class="footer">
         由 Vue 3 与 Arco Design 驱动
       </a-layout-footer>
     </a-layout>
@@ -25,8 +25,12 @@
 
 #basicLayout .content {
   background: var(--color-bg-1);
-  margin-bottom: 16px;
+  margin-bottom: 0;
   padding: 20px;
+}
+
+#basicLayout .content.no-padding {
+  padding: 0;
 }
 
 #basicLayout .content.auth {

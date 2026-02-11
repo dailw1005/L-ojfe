@@ -1,4 +1,5 @@
 import {createRouter, createWebHistory, RouteRecordRaw} from "vue-router";
+import { useUserStore } from "@/stores/user";
 import HomeView from "@/views/HomeView.vue";
 import ComponentsView from "@/views/ComponentsView.vue";
 import NotFoundView from "@/views/NotFoundView.vue";
@@ -10,6 +11,12 @@ const routes: Array<RouteRecordRaw> = [
         path: "/",
         name: "首页",
         component: HomeView,
+        meta: {nav: true},
+    },
+    {
+        path: "/questions",
+        name: "浏览题目",
+        component: () => import("@/views/QuestionView.vue"),
         meta: {nav: true},
     },
     {
@@ -39,6 +46,18 @@ const routes: Array<RouteRecordRaw> = [
     },
   },
   {
+    path: "/manage/question",
+    name: "题目管理",
+    component: () => import("@/views/ProblemManageView.vue"),
+    meta: {
+      hideInMenu: true,
+      hideGlobalHeader: true,
+      hideFooter: true,
+      noPadding: true,
+      requiredRole: "admin",
+    },
+  },
+  {
     path: "/:pathMatch(.*)*",
         name: "未找到",
         component: NotFoundView,
@@ -49,6 +68,27 @@ const routes: Array<RouteRecordRaw> = [
 const router = createRouter({
     history: createWebHistory(),
     routes,
+});
+
+router.beforeEach(async (to, from, next) => {
+  const userStore = useUserStore();
+
+  if (to.meta?.requiredRole) {
+    if (!userStore.token) {
+      next("/login");
+      return;
+    }
+
+    if (!userStore.loginUser.role) {
+      await userStore.fetchLoginUser();
+    }
+
+    if (userStore.loginUser.role !== to.meta.requiredRole) {
+      next("/");
+      return;
+    }
+  }
+  next();
 });
 
 export default router;
