@@ -277,14 +277,34 @@ const loadData = async () => {
     console.log("queryQuestion raw response:", res);
     // 兼容后端 code 为字符串的情况
     if (res.code == 0) {
-      dataList.value = res.data?.records ?? [];
+      const records = res.data?.records ?? [];
+      // 处理 tags，如果是 JSON 字符串则解析
+      dataList.value = records.map(record => {
+        if (typeof record.tags === 'string') {
+          try {
+            record.tags = JSON.parse(record.tags);
+          } catch (e) {
+            console.error('Parse tags failed:', e);
+            record.tags = [];
+          }
+        }
+        return record;
+      });
       total.value = res.data?.total ?? 0;
     } else {
-      Message.error("加载失败，" + res.message);
+      if (res.message?.includes('Authorization') || res.code === 40100 || res.code === 40101) {
+        Message.error('用户未登录，请先登录');
+      } else {
+        Message.error('加载失败，' + res.message);
+      }
     }
   } catch (e: any) {
     console.error("queryQuestion error:", e);
-    Message.error("加载失败，" + e.message);
+    if (e.message?.includes('Authorization') || e.code === 40100 || e.code === 40101 || e.response?.data?.code === 40100) {
+      Message.error('用户未登录，请先登录');
+    } else {
+      Message.error('加载失败，' + e.message);
+    }
   } finally {
     loading.value = false;
   }
@@ -369,7 +389,7 @@ const onPageChange = (page: number) => {
 
 const toQuestionPage = (question: QuestionVO) => {
   router.push({
-    path: `/view/question/${question.id}`,
+    path: `/question/${question.id}`,
   });
 };
 

@@ -13,6 +13,7 @@
     "@bytemd/plugin-highlight": "^1.22.0",
     "@bytemd/vue-next": "^1.22.0",
     "@iconify/vue": "^5.0.0",
+    "@vueuse/core": "^14.2.1",
     "axios": "^1.6.0",
     "bytemd": "^1.22.0",
     "dayjs": "^1.11.10",

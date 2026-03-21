@@ -456,10 +456,18 @@ const loadData = async () => {
       problems.value = res.data?.records ?? [];
       total.value = res.data?.total ?? 0;
     } else {
-      Message.error('加载失败，' + res.message);
+      if (res.message?.includes('Authorization') || res.code === 40100 || res.code === 40101) {
+        Message.error('用户未登录，请先登录');
+      } else {
+        Message.error('加载失败，' + res.message);
+      }
     }
   } catch (e: any) {
-    Message.error('加载失败，' + e.message);
+    if (e.message?.includes('Authorization') || e.code === 40100 || e.code === 40101 || e.response?.data?.code === 40100) {
+      Message.error('用户未登录，请先登录');
+    } else {
+      Message.error('加载失败，' + e.message);
+    }
   } finally {
     loading.value = false;
   }
@@ -672,11 +680,19 @@ const handleEdit = async (question: QuestionVO) => {
       addVisible.value = true;
     } else {
       console.error('API Error:', res.message);
-      Message.error('加载详情失败：' + res.message);
+      if (res.message?.includes('Authorization') || res.code === 40100 || res.code === 40101) {
+        Message.error('用户未登录，请先登录');
+      } else {
+        Message.error('加载详情失败：' + res.message);
+      }
     }
   } catch (e: any) {
     console.error('Exception in handleEdit:', e);
-    Message.error('加载详情失败：' + e.message);
+    if (e.message?.includes('Authorization') || e.code === 40100 || e.code === 40101 || e.response?.data?.code === 40100) {
+      Message.error('用户未登录，请先登录');
+    } else {
+      Message.error('加载详情失败：' + e.message);
+    }
   } finally {
     console.log('handleEdit finally block executed');
     loadingMsg.close();

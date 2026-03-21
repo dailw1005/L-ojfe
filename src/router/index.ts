@@ -58,6 +58,17 @@ const routes: Array<RouteRecordRaw> = [
     },
   },
   {
+    path: "/question/:id",
+    name: "做题",
+    component: () => import("@/views/QuestionSolveView.vue"),
+    meta: {
+      hideInMenu: true,
+      hideGlobalHeader: true,
+      hideFooter: true,
+      noPadding: true,
+    },
+  },
+  {
     path: "/:pathMatch(.*)*",
         name: "未找到",
         component: NotFoundView,
