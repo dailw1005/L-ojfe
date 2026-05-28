@@ -37,6 +37,18 @@ watch(
   }
 );
 
+watch(
+  () => props.value,
+  (newValue) => {
+    if (editor.value) {
+      const currentValue = toRaw(editor.value).getValue();
+      if (newValue !== currentValue) {
+        toRaw(editor.value).setValue(newValue);
+      }
+    }
+  }
+);
+
 onMounted(() => {
   if (!codeEditorRef.value) {
     return;

@@ -1,7 +1,6 @@
 import {createRouter, createWebHistory, RouteRecordRaw} from "vue-router";
 import { useUserStore } from "@/stores/user";
 import HomeView from "@/views/HomeView.vue";
-import ComponentsView from "@/views/ComponentsView.vue";
 import NotFoundView from "@/views/NotFoundView.vue";
 import LoginView from "@/views/LoginView.vue";
 import RegisterView from "@/views/RegisterView.vue";
@@ -32,12 +31,6 @@ const routes: Array<RouteRecordRaw> = [
         meta: {hideInMenu: true},
     },
     {
-        path: "/components",
-        name: "组件示例",
-        component: ComponentsView,
-        meta: {nav: true},
-    },
-    {
     path: "/profile",
     name: "个人信息",
     component: () => import("../views/ProfileView.vue"),
@@ -55,6 +48,35 @@ const routes: Array<RouteRecordRaw> = [
       hideFooter: true,
       noPadding: true,
       requiredRole: "admin",
+    },
+  },
+  {
+    path: "/submissions",
+    name: "提交记录",
+    component: () => import("@/views/SubmissionRecordsView.vue"),
+    meta: {nav: true},
+  },
+  {
+    path: "/solutions",
+    name: "题解社区",
+    component: () => import("@/views/SolutionCommunityView.vue"),
+    meta: {nav: true},
+  },
+  {
+    path: "/solution/publish",
+    name: "发布题解",
+    component: () => import("@/views/SolutionPublishView.vue"),
+    meta: {
+      hideInMenu: true,
+      requiresAuth: true, // 使用 requiresAuth 标记需要登录
+    },
+  },
+  {
+    path: "/solution/:id",
+    name: "题解详情",
+    component: () => import("@/views/SolutionDetailView.vue"),
+    meta: {
+      hideInMenu: true,
     },
   },
   {
@@ -84,7 +106,8 @@ const router = createRouter({
 router.beforeEach(async (to, from, next) => {
   const userStore = useUserStore();
 
-  if (to.meta?.requiredRole) {
+  // 检查是否需要登录（无论角色）
+  if (to.meta?.requiresAuth || to.meta?.requiredRole) {
     if (!userStore.token) {
       next("/login");
       return;
@@ -94,7 +117,8 @@ router.beforeEach(async (to, from, next) => {
       await userStore.fetchLoginUser();
     }
 
-    if (userStore.loginUser.role !== to.meta.requiredRole) {
+    // 如果还需要特定角色权限
+    if (to.meta?.requiredRole && userStore.loginUser.role !== to.meta.requiredRole) {
       next("/");
       return;
     }

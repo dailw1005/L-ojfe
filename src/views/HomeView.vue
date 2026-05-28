@@ -6,8 +6,8 @@
         >快速开始你的前端项目开发。
       </a-typography-paragraph>
       <a-space>
-        <a-button type="primary" @click="to('/components')">组件示例</a-button>
-        <a-button @click="to('/')">回到首页</a-button>
+        <a-button type="primary" @click="to('/questions')">浏览题目</a-button>
+        <a-button @click="to('/solutions')">题解社区</a-button>
       </a-space>
     </a-space>
   </div>

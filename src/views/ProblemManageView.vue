@@ -157,6 +157,10 @@
 
             <!-- Actions -->
             <div class="card-actions">
+              <a-button class="action-btn" type="text" status="warning" size="small" @click="handleViewTemplate(problem)">
+                <template #icon><Icon icon="mdi:file-document-outline" /></template>
+                题目模板
+              </a-button>
               <a-button class="action-btn" type="text" size="small">
                 <template #icon><Icon icon="mdi:eye-outline" /></template>
                 查看
@@ -230,9 +234,12 @@
                 </div>
               </template>
             </a-table-column>
-            <a-table-column title="操作" :width="180" align="center">
+            <a-table-column title="操作" :width="220" align="center">
               <template #cell="{ record }">
                 <a-space>
+                  <a-button type="text" status="warning" size="small" @click="handleViewTemplate(record)" title="题目模板">
+                    <template #icon><Icon icon="mdi:file-document-outline" /></template>
+                  </a-button>
                   <a-button type="text" size="small">
                     <template #icon><Icon icon="mdi:eye-outline" /></template>
                   </a-button>
@@ -347,9 +354,10 @@
             <div class="case-index">#{{ index + 1 }}</div>
             <div class="case-inputs">
               <a-textarea v-model="item.input" placeholder="输入用例" :auto-size="{minRows: 1, maxRows: 3}" />
-              <a-textarea v-model="item.output" placeholder="输出用例" :auto-size="{minRows: 1, maxRows: 3}" />
+              <Icon icon="mdi:arrow-right" class="arrow-icon" />
+              <a-textarea v-model="item.output" placeholder="预期输出" :auto-size="{minRows: 1, maxRows: 3}" />
             </div>
-            <a-button type="text" status="danger" shape="circle" @click="removeJudgeCase(index)">
+            <a-button type="text" status="danger" class="delete-case-btn" @click="removeJudgeCase(index)">
               <Icon icon="mdi:delete-outline" />
             </a-button>
           </div>
@@ -360,6 +368,112 @@
 
       </a-form>
     </a-modal>
+
+    <!-- View Templates Modal -->
+    <a-modal 
+      v-model:visible="viewTemplatesVisible" 
+      title=""
+      width="720px"
+      :footer="false"
+      modal-class="modern-modal template-modal"
+    >
+      <div style="padding: 0 4px;">
+        <!-- Header Section -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--color-border-2);">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 4px; height: 16px; background-color: rgb(var(--primary-6)); border-radius: 2px;"></div>
+            <span style="font-size: 18px; font-weight: 600; color: var(--color-text-1);">题目模板：{{ currentQuestion?.title }}</span>
+          </div>
+          <a-button 
+            type="primary" 
+            size="small" 
+            style="border-radius: 6px; box-shadow: 0 2px 4px rgba(var(--primary-6), 0.2); transition: all 0.2s;"
+            @click="handleAddTemplate"
+          >
+            <template #icon><Icon icon="mdi:plus" style="font-size: 14px;" /></template>
+            新增模板
+          </a-button>
+        </div>
+        
+        <!-- Content Section -->
+        <div style="height: 55vh; overflow-y: auto; padding-right: 4px;">
+          <a-spin :loading="loadingTemplates" style="width: 100%;">
+            <div v-if="currentTemplates.length === 0" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 0; color: var(--color-text-3); background: var(--color-fill-1); border-radius: 8px; margin-top: 16px;">
+              <Icon icon="mdi:file-document-outline" style="font-size: 48px; margin-bottom: 12px; color: var(--color-text-4);" />
+              <span style="font-size: 14px;">该题目暂无模板代码</span>
+            </div>
+            <div v-else style="display: flex; flex-direction: column; gap: 16px; margin-top: 16px;">
+               <div v-for="t in currentTemplates" :key="t.id" style="border: 1px solid var(--color-border-2); border-radius: 8px; overflow: hidden; transition: all 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
+                 <div 
+                   style="display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--color-fill-2); border-bottom: 1px solid var(--color-border-2); cursor: pointer;"
+                   @click="toggleTemplateExpand(t.id)"
+                 >
+                   <div style="display: flex; align-items: center; gap: 12px;">
+                     <Icon 
+                       :icon="expandedTemplateIds.includes(t.id) ? 'mdi:chevron-down' : 'mdi:chevron-right'" 
+                       style="font-size: 20px; color: var(--color-text-3); transition: transform 0.2s;" 
+                     />
+                     <span style="font-size: 13px; color: var(--color-text-3); background: var(--color-fill-3); padding: 2px 6px; border-radius: 4px;">ID: {{ t.id }}</span>
+                     <div style="display: flex; align-items: center; gap: 6px;">
+                       <Icon icon="mdi:code-tags" style="color: rgb(var(--primary-6)); font-size: 16px;" />
+                       <span style="font-weight: 600; color: var(--color-text-1); font-size: 14px;">{{ t.language.toUpperCase() }}</span>
+                     </div>
+                   </div>
+                   <div style="display: flex; gap: 8px;" @click.stop>
+                     <a-button type="text" size="small" @click="handleEditTemplate(t)">
+                       <template #icon><Icon icon="mdi:pencil-outline" /></template>
+                       编辑
+                     </a-button>
+                     <a-button type="text" status="danger" size="small" @click="handleDeleteTemplate(t)">
+                       <template #icon><Icon icon="mdi:delete-outline" /></template>
+                       删除
+                     </a-button>
+                   </div>
+                 </div>
+                 <div v-show="expandedTemplateIds.includes(t.id)" style="border-top: 1px solid var(--color-border-2);">
+                    <pre style="background: var(--color-bg-2); padding: 16px; margin: 0; overflow-x: auto; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; line-height: 1.5; color: var(--color-text-2);">{{ t.code }}</pre>
+                  </div>
+               </div>
+             </div>
+          </a-spin>
+        </div>
+      </div>
+    </a-modal>
+
+    <!-- Add/Edit Question Template Modal -->
+    <a-modal 
+      v-model:visible="templateModalVisible" 
+      :title="isEditTemplateMode ? '编辑题目模板' : '新增题目模板'" 
+      title-align="start"
+      width="600px"
+      :mask-closable="false"
+      @ok="handleTemplateSubmit"
+      :ok-loading="templateLoading"
+      :ok-text="isEditTemplateMode ? '确认修改' : '确认新增'"
+      cancel-text="取消"
+      modal-class="modern-modal"
+    >
+      <a-form :model="templateForm" layout="vertical" class="add-form">
+        <a-form-item field="language" label="编程语言" required>
+          <a-select v-model="templateForm.language" placeholder="请选择编程语言">
+            <a-option value="java">Java</a-option>
+            <a-option value="cpp">C++</a-option>
+            <a-option value="go">Go</a-option>
+            <a-option value="c">C</a-option>
+            <a-option value="python">Python</a-option>
+          </a-select>
+        </a-form-item>
+        
+        <a-form-item field="code" label="代码模板" required>
+          <a-textarea 
+            v-model="templateForm.code" 
+            placeholder="请输入题目模板代码" 
+            :auto-size="{ minRows: 6, maxRows: 12 }" 
+            allow-clear 
+          />
+        </a-form-item>
+      </a-form>
+    </a-modal>
   </div>
 </template>
 
@@ -368,6 +482,7 @@ import { ref, onMounted, reactive, h } from 'vue';
 import { useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
 import { QuestionControllerService, type QuestionQueryRequest, type QuestionVO, type QuestionAddRequest, type QuestionUpdateRequest } from '../../generated';
+import { QuestionTemplateControllerService } from '../../generated/services/QuestionTemplateControllerService';
 import { Message, Modal } from '@arco-design/web-vue';
 
 const router = useRouter();
@@ -404,6 +519,143 @@ const handleDelete = (question: QuestionVO) => {
   });
 };
 
+// Add/Edit Template State
+const templateModalVisible = ref(false);
+const isEditTemplateMode = ref(false);
+const templateLoading = ref(false);
+const templateForm = reactive({
+  id: undefined as number | undefined,
+  questionId: undefined as number | undefined,
+  language: '',
+  code: ''
+});
+
+// View Templates State
+const viewTemplatesVisible = ref(false);
+const currentQuestion = ref<QuestionVO | null>(null);
+const currentTemplates = ref<any[]>([]);
+const loadingTemplates = ref(false);
+
+const handleAddTemplate = () => {
+  if (!currentQuestion.value) return;
+  isEditTemplateMode.value = false;
+  templateForm.id = undefined;
+  templateForm.questionId = currentQuestion.value.id;
+  templateForm.language = '';
+  templateForm.code = '';
+  templateModalVisible.value = true;
+};
+
+const handleEditTemplate = (template: any) => {
+  isEditTemplateMode.value = true;
+  templateForm.id = template.id;
+  templateForm.questionId = template.questionId;
+  templateForm.language = template.language;
+  templateForm.code = template.code;
+  templateModalVisible.value = true;
+};
+
+const handleDeleteTemplate = (template: any) => {
+  Modal.warning({
+    title: '确认删除',
+    content: `确定要删除 ${template.language.toUpperCase()} 语言的模板吗？`,
+    okText: '确认删除',
+    cancelText: '取消',
+    hideCancel: false,
+    onOk: async () => {
+      try {
+        const res = await QuestionTemplateControllerService.deleteQuestionTemplate({ id: template.id });
+        if (res.code === 0) {
+          Message.success('删除成功');
+          // Reload templates
+          if (currentQuestion.value) {
+            await fetchTemplates(currentQuestion.value.id!);
+          }
+        } else {
+          Message.error('删除失败，' + res.message);
+        }
+      } catch (e: any) {
+        Message.error('删除失败，' + e.message);
+      }
+    }
+  });
+};
+
+const handleTemplateSubmit = async () => {
+  if (!templateForm.questionId || !templateForm.language || !templateForm.code) {
+    Message.error('请填写完整信息');
+    return;
+  }
+  templateLoading.value = true;
+  try {
+    let res;
+    if (isEditTemplateMode.value) {
+      res = await QuestionTemplateControllerService.updateQuestionTemplate({
+        id: templateForm.id,
+        questionId: templateForm.questionId,
+        language: templateForm.language,
+        code: templateForm.code
+      });
+    } else {
+      res = await QuestionTemplateControllerService.addQuestionTemplate({
+        questionId: templateForm.questionId,
+        language: templateForm.language,
+        code: templateForm.code
+      });
+    }
+
+    if (res.code === 0) {
+      Message.success(isEditTemplateMode.value ? '修改成功' : '新增成功');
+      templateModalVisible.value = false;
+      // Reload templates
+      if (currentQuestion.value) {
+        await fetchTemplates(currentQuestion.value.id!);
+      }
+    } else {
+      Message.error((isEditTemplateMode.value ? '修改失败：' : '新增失败：') + res.message);
+    }
+  } catch (e: any) {
+    Message.error((isEditTemplateMode.value ? '修改失败：' : '新增失败：') + e.message);
+  } finally {
+    templateLoading.value = false;
+  }
+};
+
+const fetchTemplates = async (questionId: number) => {
+  loadingTemplates.value = true;
+  try {
+    const res = await QuestionTemplateControllerService.listQuestionTemplateByQuestionId(questionId);
+    if (res.code === 0) {
+      currentTemplates.value = res.data || [];
+    } else {
+      Message.error('获取题目模板失败：' + res.message);
+    }
+  } catch (e: any) {
+    Message.error('获取题目模板失败：' + e.message);
+  } finally {
+    loadingTemplates.value = false;
+  }
+};
+
+const handleViewTemplate = async (question: QuestionVO) => {
+  if (!question.id) return;
+  currentQuestion.value = question;
+  viewTemplatesVisible.value = true;
+  expandedTemplateIds.value = []; // Reset expanded state
+  await fetchTemplates(question.id);
+};
+
+const expandedTemplateIds = ref<number[]>([]);
+
+const toggleTemplateExpand = (templateId: number) => {
+  const index = expandedTemplateIds.value.indexOf(templateId);
+  if (index > -1) {
+    expandedTemplateIds.value.splice(index, 1);
+  } else {
+    expandedTemplateIds.value.push(templateId);
+  }
+};
+
 const searchText = ref('');
 const currentFilter = ref('全部');
 const viewMode = ref('grid');
@@ -418,6 +670,10 @@ const searchParams = reactive<QuestionQueryRequest>({
   tags: [],
   difficulty: ''
 });
+
+// No longer needed
+// const addTemplateVisible = ref(false);
+// const handleAddTemplateSubmit = ...
 
 const filters = [
   { label: '全部', value: '全部' },
@@ -749,6 +1005,22 @@ const handleAddSubmit = async () => {
 </script>
 
 <style scoped>
+:deep(.template-modal) {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+:deep(.template-modal .arco-modal-header) {
+  display: none;
+}
+:deep(.template-modal .arco-modal-body) {
+  padding: 24px;
+}
+:deep(.template-modal .arco-modal-footer) {
+  padding: 16px 24px;
+  border-top: 1px solid var(--color-border-2);
+}
+
 .manage-container {
   min-height: 100vh;
   background-color: var(--color-bg-1);

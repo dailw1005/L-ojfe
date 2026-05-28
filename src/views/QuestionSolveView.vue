@@ -198,14 +198,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
 import CodeEditor from '@/components/CodeEditor.vue';
 import { Viewer } from '@bytemd/vue-next';
 import gfm from '@bytemd/plugin-gfm';
 import highlight from '@bytemd/plugin-highlight';
-import { QuestionControllerService, type QuestionVO } from '../../generated';
+import { QuestionControllerService, QuestionTemplateControllerService, QuestionSubmitControllerService, type QuestionVO } from '../../generated';
 import { Message } from '@arco-design/web-vue';
 import { useAppStore } from "@/stores/app";
 import { storeToRefs } from "pinia";
@@ -246,8 +246,9 @@ const goBack = () => {
   router.push('/questions');
 };
 
+const DEFAULT_CODE = 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello World");\n    }\n}';
 const language = ref('java');
-const code = ref('public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello World");\n    }\n}');
+const code = ref(DEFAULT_CODE);
 const inputCase = ref('');
 const executionResult = ref('');
 const question = ref<QuestionVO>();
@@ -306,6 +307,32 @@ const loadData = async () => {
   }
 };
 
+const loadQuestionTemplate = async () => {
+  const id = route.params.id;
+  if (!id) return;
+  
+  try {
+    const res = await QuestionTemplateControllerService.getQuestionTemplate(Number(id), language.value);
+    if (res.code === 0) {
+      if (res.data && res.data.code) {
+        code.value = res.data.code;
+      } else {
+        code.value = DEFAULT_CODE;
+      }
+    } else {
+      Message.warning('加载代码模板失败：' + res.message);
+      code.value = DEFAULT_CODE;
+    }
+  } catch (e: any) {
+    Message.error('加载代码模板异常：' + e.message);
+    code.value = DEFAULT_CODE;
+  }
+};
+
+watch(language, () => {
+  loadQuestionTemplate();
+});
+
 const onCodeChange = (v: string) => {
   code.value = v;
 };
@@ -318,12 +345,32 @@ const doRun = () => {
   }, 1000);
 };
 
-const doSubmit = () => {
-  Message.success("提交成功！");
+const doSubmit = async () => {
+  if (!question.value?.id) {
+    return;
+  }
+  
+  try {
+    const res = await QuestionSubmitControllerService.doQuestionSubmit({
+      questionId: question.value.id,
+      language: language.value,
+      code: code.value,
+    });
+    
+    if (res.code === 0) {
+      Message.success("提交成功！");
+      router.push('/submissions');
+    } else {
+      Message.error("提交失败：" + res.message);
+    }
+  } catch (e: any) {
+    Message.error("提交异常：" + e.message);
+  }
 };
 
 onMounted(() => {
   loadData();
+  loadQuestionTemplate();
 });
 </script>
 
