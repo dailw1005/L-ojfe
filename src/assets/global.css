@@ -1,3 +1,12 @@
+html {
+  /* Reserve scrollbar space to prevent header/nav jitter during route changes. */
+  scrollbar-gutter: stable;
+}
+
+body {
+  overflow-y: scroll;
+}
+
 /* 
   全局样式覆盖 - 对话框组件现代化改造 
   对应 Arco Design Vue 的 Modal 组件 (.arco-modal)

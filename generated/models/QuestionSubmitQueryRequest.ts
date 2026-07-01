@@ -11,5 +11,6 @@ export type QuestionSubmitQueryRequest = {
     status?: number;
     questionId?: number;
     userId?: number;
+    competitionId?: number;
 };
 

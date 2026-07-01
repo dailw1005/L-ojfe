@@ -16,6 +16,8 @@ export type UserVO = {
     lastLoginIp?: string;
     loginCount?: number;
     role?: string;
+    reputation?: number;
+    level?: number;
     createTime?: string;
 };
 

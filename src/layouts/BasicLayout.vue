@@ -19,7 +19,7 @@
 }
 
 #basicLayout .header {
-  margin-bottom: 16px;
+  margin-bottom: 4px;
   box-shadow: 0 1px 5px var(--color-border);
 }
 
@@ -47,7 +47,7 @@
 
 #basicLayout .footer {
   background: var(--color-bg-2);
-  padding: 18px;
+  padding: 4px 10px;
   position: sticky;
   bottom: 0;
   left: 0;
@@ -57,6 +57,8 @@
   border-top: 1px solid var(--color-border);
   backdrop-filter: saturate(180%) blur(8px);
   letter-spacing: 0.3px;
+  font-size: 11px;
+  line-height: 1.1;
 }
 </style>
 <script>

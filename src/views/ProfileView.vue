@@ -57,6 +57,41 @@
               />
             </div>
           </a-card>
+
+          <!-- Level & Reputation Card -->
+          <a-card class="profile-card level-card" :bordered="false">
+            <div class="level-card-header">
+              <span class="level-card-badge" :class="'lv' + (userStore.loginUser.level ?? 0)">
+                {{ levelTitle(userStore.loginUser.level) }}
+              </span>
+              <span class="level-card-label">Lv.{{ userStore.loginUser.level ?? 0 }}</span>
+            </div>
+            <div class="level-card-progress">
+              <div class="level-progress-bar">
+                <div class="level-progress-fill" :style="{ width: progressPercent + '%' }" />
+              </div>
+              <span class="level-progress-text">
+                {{ userStore.loginUser.reputation ?? 0 }} / {{ nextLevelRep }}
+                <template v-if="nextLevelRep < 99999">（还需 {{ needRep }} 声望升级）</template>
+                <template v-else>（已达最高等级）</template>
+              </span>
+            </div>
+            <a-divider style="margin: 12px 0" />
+            <div class="level-perks">
+              <div class="perk-item" :class="{ unlocked: (userStore.loginUser.level ?? 0) >= 1 }">
+                <Icon :icon="(userStore.loginUser.level ?? 0) >= 1 ? 'mdi:check-circle' : 'mdi:lock'" />
+                <span>Lv1 创建私有比赛</span>
+              </div>
+              <div class="perk-item" :class="{ unlocked: (userStore.loginUser.level ?? 0) >= 2 }">
+                <Icon :icon="(userStore.loginUser.level ?? 0) >= 2 ? 'mdi:check-circle' : 'mdi:lock'" />
+                <span>Lv2 创建公开比赛</span>
+              </div>
+              <div class="perk-item" :class="{ unlocked: (userStore.loginUser.level ?? 0) >= 3 }">
+                <Icon :icon="(userStore.loginUser.level ?? 0) >= 3 ? 'mdi:check-circle' : 'mdi:lock'" />
+                <span>Lv3 比赛优先展示</span>
+              </div>
+            </div>
+          </a-card>
         </a-col>
 
         <!-- 右侧：详细信息 -->
@@ -279,6 +314,36 @@ import { VueCropper }  from "vue-cropper";
 
 const userStore = useUserStore();
 const router = useRouter();
+
+// Level helpers
+const LEVEL_NAMES = ['新手上路', '初出茅庐', '小有所成', '融会贯通'];
+const LEVEL_THRESHOLDS = [0, 50, 200, 500];
+
+const levelTitle = (lv?: number) => {
+  if (lv == null) return '新手上路';
+  return LEVEL_NAMES[lv] ?? '未知';
+};
+
+const progressPercent = computed(() => {
+  const rep = userStore.loginUser.reputation ?? 0;
+  const lv = userStore.loginUser.level ?? 0;
+  const prev = LEVEL_THRESHOLDS[lv] ?? 0;
+  const next = LEVEL_THRESHOLDS[lv + 1] ?? 99999;
+  if (next === 99999) return 100;
+  return Math.min(100, Math.round(((rep - prev) / (next - prev)) * 100));
+});
+
+const nextLevelRep = computed(() => {
+  const lv = userStore.loginUser.level ?? 0;
+  return LEVEL_THRESHOLDS[lv + 1] ?? 99999;
+});
+
+const needRep = computed(() => {
+  const rep = userStore.loginUser.reputation ?? 0;
+  const n = nextLevelRep.value;
+  if (n === 99999) return 0;
+  return n - rep;
+});
 
 // 编辑模态框状态
 const editModalVisible = ref(false);
@@ -504,6 +569,8 @@ const profileData = computed(() => [
   { label: "用户 ID", value: String(userStore.loginUser.id || "-") },
   { label: "用户名", value: userStore.loginUser.username || "-" },
   { label: "昵称", value: userStore.loginUser.nickname || "-" },
+  { label: "声望", value: String(userStore.loginUser.reputation ?? 0) },
+  { label: "等级", value: levelTitle(userStore.loginUser.level) + ' (Lv.' + (userStore.loginUser.level ?? 0) + ')' },
   { label: "性别", value: formatGender(userStore.loginUser.gender) },
   { label: "手机号", value: userStore.loginUser.phone || "未绑定" },
   { label: "邮箱", value: userStore.loginUser.email || "未绑定" },
@@ -734,5 +801,71 @@ const profileData = computed(() => [
   height: 6px;
   border-radius: 50%;
   background-color: rgb(var(--primary-6));
+}
+
+/* Level Card */
+.level-card {
+  margin-top: 16px;
+}
+.level-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.level-card-badge {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+.level-card-badge.lv0 { background: rgba(134,144,156,0.12); color: #86909C; }
+.level-card-badge.lv1 { background: rgba(0,180,42,0.1); color: #00B42A; }
+.level-card-badge.lv2 { background: rgba(22,93,255,0.1); color: #165DFF; }
+.level-card-badge.lv3 { background: rgba(114,46,209,0.1); color: #722ED1; }
+.level-card-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-1);
+}
+.level-card-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.level-progress-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-fill-2);
+  overflow: hidden;
+}
+.level-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #165DFF, #722ED1);
+  border-radius: 4px;
+  transition: width 0.4s;
+}
+.level-progress-text {
+  font-size: 12px;
+  color: var(--color-text-3);
+}
+.level-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.perk-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-text-4);
+}
+.perk-item.unlocked {
+  color: var(--color-text-2);
+}
+.perk-item.unlocked :first-child {
+  color: rgb(var(--success-6));
 }
 </style>

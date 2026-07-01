@@ -4,9 +4,9 @@
 /* eslint-disable */
 import type { BaseResponseBoolean } from '../models/BaseResponseBoolean';
 import type { BaseResponseLong } from '../models/BaseResponseLong';
-import type { BaseResponseMapStringLong } from '../models/BaseResponseMapStringLong';
 import type { BaseResponsePageQuestionSolutionVO } from '../models/BaseResponsePageQuestionSolutionVO';
 import type { BaseResponseQuestionSolutionVO } from '../models/BaseResponseQuestionSolutionVO';
+import type { BaseResponseSolutionStatsVO } from '../models/BaseResponseSolutionStatsVO';
 import type { DeleteRequest } from '../models/DeleteRequest';
 import type { QuestionSolutionAddRequest } from '../models/QuestionSolutionAddRequest';
 import type { QuestionSolutionQueryRequest } from '../models/QuestionSolutionQueryRequest';
@@ -108,20 +108,20 @@ export class QuestionSolutionControllerService {
         });
     }
     /**
-     * @returns BaseResponseMapStringLong OK
+     * @returns BaseResponseSolutionStatsVO OK
      * @throws ApiError
      */
-    public static getUserSolutionStats(): CancelablePromise<BaseResponseMapStringLong> {
+    public static getUserSolutionStats(): CancelablePromise<BaseResponseSolutionStatsVO> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/question_solution/user/count',
         });
     }
     /**
-     * @returns BaseResponseMapStringLong OK
+     * @returns BaseResponseSolutionStatsVO OK
      * @throws ApiError
      */
-    public static getTotalSolutionStats(): CancelablePromise<BaseResponseMapStringLong> {
+    public static getTotalSolutionStats(): CancelablePromise<BaseResponseSolutionStatsVO> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/question_solution/total/count',

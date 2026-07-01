@@ -13,5 +13,15 @@ export default defineConfig({
     strictPort: true,
     host: true,
     open: true,
+    proxy: {
+      '/dailw/api/test-agent': {
+        target: 'http://localhost:8119',
+        changeOrigin: true,
+      },
+      '/dailw': {
+        target: 'http://localhost:8129',
+        changeOrigin: true,
+      },
+    },
   },
 });

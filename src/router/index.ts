@@ -8,13 +8,13 @@ import RegisterView from "@/views/RegisterView.vue";
 const routes: Array<RouteRecordRaw> = [
     {
         path: "/",
-        name: "首页",
+        name: "AI",
         component: HomeView,
         meta: {nav: true},
     },
     {
         path: "/questions",
-        name: "浏览题目",
+        name: "题库",
         component: () => import("@/views/QuestionView.vue"),
         meta: {nav: true},
     },
@@ -51,8 +51,32 @@ const routes: Array<RouteRecordRaw> = [
     },
   },
   {
+    path: "/admin",
+    name: "管理后台",
+    component: () => import("@/views/AdminDashboardView.vue"),
+    meta: {
+      hideInMenu: true,
+      hideGlobalHeader: true,
+      hideFooter: true,
+      noPadding: true,
+      requiredRole: "admin",
+    },
+  },
+  {
+    path: "/admin/users",
+    name: "用户管理",
+    component: () => import("@/views/AdminUserManageView.vue"),
+    meta: {
+      hideInMenu: true,
+      hideGlobalHeader: true,
+      hideFooter: true,
+      noPadding: true,
+      requiredRole: "admin",
+    },
+  },
+  {
     path: "/submissions",
-    name: "提交记录",
+    name: "做题记录",
     component: () => import("@/views/SubmissionRecordsView.vue"),
     meta: {nav: true},
   },
@@ -69,6 +93,36 @@ const routes: Array<RouteRecordRaw> = [
     meta: {
       hideInMenu: true,
       requiresAuth: true, // 使用 requiresAuth 标记需要登录
+    },
+  },
+  {
+    path: "/contests",
+    name: "编程竞赛",
+    component: () => import("@/views/ContestListView.vue"),
+    meta: { nav: true },
+  },
+  {
+    path: "/contest/:id",
+    name: "比赛详情",
+    component: () => import("@/views/ContestDetailView.vue"),
+    meta: { hideInMenu: true, requiresAuth: true },
+  },
+  {
+    path: "/contest/:id/ranking",
+    name: "比赛排行榜",
+    component: () => import("@/views/ContestRankingView.vue"),
+    meta: { hideInMenu: true },
+  },
+  {
+    path: "/contest/:id/problem/:questionId",
+    name: "比赛做题",
+    component: () => import("@/views/ContestSolveView.vue"),
+    meta: {
+      hideInMenu: true,
+      hideGlobalHeader: true,
+      hideFooter: true,
+      noPadding: true,
+      requiresAuth: true,
     },
   },
   {

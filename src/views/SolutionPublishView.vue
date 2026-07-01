@@ -163,7 +163,7 @@ const handleSearchQuestion = (value: string) => {
 // 预加载指定题目（如果 URL 中带了 questionId）
 const preloadQuestion = async (id: number) => {
   try {
-    const res = await QuestionControllerService.queryQuestionById(id);
+    const res = await QuestionControllerService.queryQuestionVoById(id);
     if (res.code === 0 && res.data) {
       // 为了让 select 能显示选项，我们把这个题目加入到列表里
       questionList.value = [res.data];
